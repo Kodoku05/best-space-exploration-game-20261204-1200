@@ -14,9 +14,10 @@ export function stage(name,seed){
   if(name==='far'&&w.charted===11)break;
  }
  if(name==='cover'){
-  const pilot={destination:{x:3590,y:2920}};
-  for(let t=0;t<40&&!w.ending;t+=1/30){const control=autopilot(w,pilot,1/30);control.scan=false;control.harvest=false;updateWorld(w,control,1/30);if(distance(w.ship,pilot.destination)<125&&Math.hypot(w.ship.vx,w.ship.vy)<20)break;}
+  const pilot={destination:{x:3420,y:2910},dockAt:-1};
+  for(let t=0;t<40&&!w.ending;t+=1/30){const control=autopilot(w,pilot,1/30);control.scan=false;control.harvest=false;updateWorld(w,control,1/30);if(distance(w.ship,pilot.destination)<24&&Math.hypot(w.ship.vx,w.ship.vy)<20)break;}
   for(let t=0;t<.7;t+=1/30)updateWorld(w,{scan:true},1/30);
+  updateWorld(w,{scan:true,x:.5,y:-1},1/30);
  }
  if(name==='far'){
   // Counterthrust arrests the arrival drift, then tests the remaining reserve.

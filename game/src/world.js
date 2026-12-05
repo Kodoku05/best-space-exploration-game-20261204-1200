@@ -15,10 +15,12 @@ function finish(w,text){if(w.ending)return;w.ending=text;w.thrust=0;w.events.pus
 export function updateWorld(w,input,dt){
  if(w.ending)return;
  const s=w.ship;w.elapsed+=dt;w.time=Math.max(0,720-w.elapsed);w.hitCooldown=Math.max(0,w.hitCooldown-dt);w.noticeTime=Math.max(0,w.noticeTime-dt);
- let x=input.x||0,y=input.y||0,m=Math.hypot(x,y);w.thrust=m&&w.fuel>0?(input.boost?1.6:1):0;
+ let x=input.x||0,y=input.y||0;
+ if(input.brake){const speed=Math.hypot(s.vx,s.vy);x=speed>2?-s.vx/speed:0;y=speed>2?-s.vy/speed:0;}
+ const m=Math.hypot(x,y);w.thrust=m&&w.fuel>0?(input.boost?1.6:1):0;
  if(w.thrust){x/=m;y/=m;const a=input.boost?TUNING.boostAcceleration:TUNING.acceleration;s.vx+=x*a*dt;s.vy+=y*a*dt;s.angle=Math.atan2(y,x);w.fuel=Math.max(0,w.fuel-(input.boost?4.2:1.6)*(w.sails?.7:1)*dt);}
  const damping=Math.exp(-TUNING.damping*dt);s.vx*=damping;s.vy*=damping;
- const speed=Math.hypot(s.vx,s.vy),cap=input.boost?TUNING.boostSpeed:TUNING.maxSpeed;if(speed>cap){s.vx*=cap/speed;s.vy*=cap/speed;}
+ const speed=Math.hypot(s.vx,s.vy),cap=!w.thrust||input.boost?TUNING.boostSpeed:TUNING.maxSpeed;if(speed>cap){s.vx*=cap/speed;s.vy*=cap/speed;}
  s.x+=s.vx*dt;s.y+=s.vy*dt;
  if(s.x<70||s.x>WORLD-70){s.vx*=-.6;s.x=Math.max(70,Math.min(WORLD-70,s.x));}
  if(s.y<70||s.y>WORLD-70){s.vy*=-.6;s.y=Math.max(70,Math.min(WORLD-70,s.y));}
@@ -50,7 +52,7 @@ export function updateWorld(w,input,dt){
 export function autopilot(w,bot,dt){
  const s=w.ship;
  let target;
- if(w.fuel<35||w.hull<45||bot.docking){bot.docking=true;target=w.stations.reduce((a,b)=>distance(s,a)<distance(s,b)?a:b);if(w.docked&&w.fuel>95){bot.docking=false;target=null;}}
+ if(w.fuel<(bot.dockAt??35)||w.hull<45||bot.docking){bot.docking=true;target=w.stations.reduce((a,b)=>distance(s,a)<distance(s,b)?a:b);if(w.docked&&w.fuel>95){bot.docking=false;target=null;}}
  if(!target&&bot.destination)target=bot.destination;
  if(!target){
    if(bot.harvesting>0){bot.harvesting-=dt;target=w.sites[bot.last];}
@@ -61,7 +63,7 @@ export function autopilot(w,bot,dt){
  if(bot.target!==target){bot.target=target;bot.path=planRoute(s,target);}
  while(bot.path.length>1&&distance(s,bot.path[0])<150)bot.path.shift();
  const steer=bot.path.length>1?bot.path[0]:target,dx=steer.x-s.x,dy=steer.y-s.y,sd=Math.hypot(dx,dy);
- const desired=Math.min(dock?170:220,Math.max(0,(sd-(bot.path.length>1?0:dock?12:100))*1.1));
+ const desired=Math.min(dock?170:220,Math.max(0,(sd-(bot.path.length>1||bot.destination?0:dock?12:100))*1.1));
  let ax=dx/(sd||1)*desired-s.vx,ay=dy/(sd||1)*desired-s.vy;
  for(const rock of w.rocks){const px=s.x+s.vx*.75,py=s.y+s.vy*.75,rd=Math.hypot(px-rock.x,py-rock.y);if(rd<rock.r+85){ax+=(px-rock.x)/(rd||1)*(rock.r+85-rd)*7;ay+=(py-rock.y)/(rd||1)*(rock.r+85-rd)*7;}}
  const mag=Math.hypot(ax,ay);let x=0,y=0;if(mag>4){x=ax/mag;y=ay/mag;}

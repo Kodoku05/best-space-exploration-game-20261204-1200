@@ -23,9 +23,9 @@ export function drawHUD(c,w,v,audio,mode){
  for(const p of w.sites){const q=map(p);circle(c,q.x,q.y,p.charted?3:2,p.charted?PALETTE.cyan:PALETTE.amber);}
  for(const p of w.stations){const q=map(p);c.fillStyle=PALETTE.green;c.fillRect(q.x-2,q.y-2,4,4);}
  const ship=map(w.ship);circle(c,ship.x,ship.y,4,'#ffffff');circle(c,ship.x,ship.y,7,'#ffffff55',true);
- text(c,'WASD / ARROWS  thrust    SHIFT  boost    SPACE  scan',26,H-53,11,'#c1dce0');text(c,'E  harvest    CLICK  waypoint    WHEEL  zoom    P  pause',26,H-33,10,PALETTE.muted);
+ text(c,'WASD / ARROWS  thrust    SHIFT  boost    SPACE  scan',26,H-53,11,'#c1dce0');text(c,'E harvest   X brake   TAB chart   CLICK course   P pause',26,H-33,10,PALETTE.muted);
  text(c,`V ${Math.round(Math.hypot(w.ship.vx,w.ship.vy))} m/s  /  X ${Math.round(w.ship.x)}  Y ${Math.round(w.ship.y)}`,26,H-80,10,PALETTE.cyan);
- if(w.fuel<20){c.globalAlpha=.7+Math.sin(w.elapsed*7)*.3;text(c,'▲ LOW FUEL · COAST TO A GREEN DOCK',247,116,12,'#ffba79');c.globalAlpha=1;}
+ if(w.fuel<20){c.fillStyle='#8f432726';c.fillRect(239,100,340,25);c.globalAlpha=.85+Math.sin(w.elapsed*7)*.15;text(c,'▲ LOW FUEL · COAST TO A GREEN DOCK',247,116,12,'#ffba79');c.globalAlpha=1;}
  if(w.noticeTime>0){text(c,w.notice,43,143,12,PALETTE.cyan);}
  if(w.scan){panel(c,330,H-125,330,34);text(c,`SCANNING  ${Math.min(100,Math.floor(w.scan.progress/1.2*100))}%`,348,H-103,12,PALETTE.cyan);c.fillStyle=PALETTE.cyan;c.fillRect(480,H-114,160*w.scan.progress/1.2,3);}
  const near=w.sites.find(p=>distance(w.ship,p)<w.scanRange+p.r);
@@ -41,7 +41,7 @@ export function drawOverlay(c,w,v,mode){
   text(c,'FARLANTERN',x,280,76,PALETTE.white,'sans-serif','center');
   text(c,'Chart 14 sites. Mind your fuel.',x,324,21,PALETTE.amber,'monospace','center');
   text(c,'Three rings of distant worlds. One ship. Twelve minutes.',x,366,12,PALETTE.muted,'monospace','center');
-  const lines=['WASD / ARROWS   Thrust & drift     SHIFT   Boost','SPACE   Scan worlds      E   Harvest minerals','Coast into green docks to refuel and repair.','CLICK   Set course     WHEEL   Zoom     M   Mute'];
+  const lines=['WASD / ARROWS  Thrust   SHIFT  Boost   X  Brake','SPACE  Scan   E  Harvest   TAB  Plan your route','Coast into green docks to refuel and repair.','CLICK  Set course    WHEEL  Zoom    M  Mute'];
   lines.forEach((line,i)=>text(c,line,x,418+i*25,12,'#c5d8df','monospace','center'));
   c.strokeStyle='#7af3dc';c.strokeRect(x-210,545,420,52);text(c,'PRESS ENTER OR CLICK TO LAUNCH',x,577,14,PALETTE.cyan,'monospace','center');
  }else if(mode==='paused'){

@@ -12,6 +12,6 @@ export class Input {
   }
   controls() {
     const k=this.keys;
-    return { x:Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft')), y:Number(k.has('KeyS')||k.has('ArrowDown'))-Number(k.has('KeyW')||k.has('ArrowUp')), boost:k.has('ShiftLeft')||k.has('ShiftRight'),scan:k.has('Space'),harvest:k.has('KeyE') };
+    return { x:Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft')), y:Number(k.has('KeyS')||k.has('ArrowDown'))-Number(k.has('KeyW')||k.has('ArrowUp')), boost:k.has('ShiftLeft')||k.has('ShiftRight'),scan:k.has('Space'),harvest:k.has('KeyE'),brake:k.has('KeyX') };
   }
 }
